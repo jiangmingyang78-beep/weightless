@@ -1,0 +1,20 @@
+{
+  "benchmark_id": "order_total_001",
+  "pipeline": "GPT -> Google Antigravity",
+  "raw_gpt": {
+    "loc": 22,
+    "cyclomatic_complexity": 9,
+    "silent_failure_branches": 4
+  },
+  "distilled_antigravity": {
+    "loc": 4,
+    "cyclomatic_complexity": 1,
+    "silent_failure_branches": 0
+  },
+  "deltas": {
+    "loc_compression_ratio": 0.18,
+    "cyclomatic_complexity_delta": -8,
+    "core_regression_rate": 0.0,
+    "over_pruning_rate": 0.0
+  }
+}
