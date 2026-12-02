@@ -1,0 +1,144 @@
+﻿commit d996e16ff370d8edfd50968165ff2a5d762a130d
+Author: jiangmingyang78-beep <jiangmingyang78@gmail.com>
+Date:   Wed Dec 2 10:20:00 2026 -0500
+
+    fix(survival): harden startup and data validation
+    
+    Restore campfire fueling and require canvas and camp queries before binding input. Validate auxiliary art, feedback, and gameplay JSON during the build checks.
+
+diff --git a/src/frontend/src/survival/inputBindings.js b/src/frontend/src/survival/inputBindings.js
+index b21ccd7..6e6076e 100644
+--- a/src/frontend/src/survival/inputBindings.js
++++ b/src/frontend/src/survival/inputBindings.js
+@@ -1,3 +1,4 @@
++// @ts-check
+ import { bindInputCampPanels } from "./inputCampPanels.js";
+ import { bindInputGameControls } from "./inputGameControls.js";
+ import { bindInputKeyboard } from "./inputKeyboard.js";
+@@ -6,12 +7,13 @@ import { bindInputPointer } from "./inputPointer.js";
+ import { bindInputQuickSlots } from "./inputQuickSlots.js";
+ import { bindInputWorldDialogs } from "./inputWorldDialogs.js";
+ 
++/** @param {{ campReach: import("./inputCampPanels.js").CampReach } & Record<string, unknown>} deps */
+ export function bindSurvivalInputs(deps) {
++  /** @type {Record<string, unknown>} */
+   const bindings = {};
+   for (const key of [
+     "$",
+     "canvas",
+-    "getSurvivalCamp",
+     "keys",
+     "autoAttackKey",
+     "terrainContent",
+@@ -91,7 +93,7 @@ export function bindSurvivalInputs(deps) {
+   const { updateAutoAttackButton, updateShakeButton } =
+     bindInputGameControls(bindings);
+   bindInputQuickSlots(bindings);
+-  bindInputCampPanels(bindings, (cell) => deps.canReachCell(cell));
++  bindInputCampPanels(bindings, deps.campReach);
+   bindInputMapControls(bindings);
+   const { enterWorld } = bindInputWorldDialogs(bindings);
+   bindInputPointer(bindings);
+diff --git a/src/frontend/src/survival/main.js b/src/frontend/src/survival/main.js
+index b08da8a..fa04b1c 100644
+--- a/src/frontend/src/survival/main.js
++++ b/src/frontend/src/survival/main.js
+@@ -25,35 +25,36 @@ import { initializeSurvivalEntryState } from "./survivalEntryState.js";
+ import { createSurvivalEntryTick } from "./survivalEntryTick.js";
+ import { wireSurvivalWorld } from "./survivalEntryWorld.js";
+ 
+-const run =
+-  /** @type {import("./survivalRunContext").SurvivalRunContext} */ ({});
++const assembly =
++  /** @type {import("./survivalEntryStages").SurvivalEntryAssembly} */ ({});
+ // Make the original hoisted functions available before any startup side effects.
+-Object.assign(run, createSurvivalEntryFeedback(run));
+-Object.assign(run, createSurvivalEntryElements(run));
+-Object.assign(run, createSurvivalEntryMovement(run));
+-Object.assign(run, createSurvivalEntryPlayer(run));
+-Object.assign(run, createSurvivalEntryModes(run));
+-Object.assign(run, createSurvivalEntryModeChange(run));
+-Object.assign(run, createSurvivalEntryTick(run));
+-Object.assign(run, createSurvivalEntryFarmTick(run));
+-Object.assign(run, createSurvivalEntryFrame(run));
+-prepareSurvivalEntryData(run);
++Object.assign(assembly, createSurvivalEntryFeedback(assembly));
++Object.assign(assembly, createSurvivalEntryElements(assembly));
++Object.assign(assembly, createSurvivalEntryMovement(assembly));
++Object.assign(assembly, createSurvivalEntryPlayer(assembly));
++Object.assign(assembly, createSurvivalEntryModes(assembly));
++Object.assign(assembly, createSurvivalEntryModeChange(assembly));
++Object.assign(assembly, createSurvivalEntryTick(assembly));
++Object.assign(assembly, createSurvivalEntryFarmTick(assembly));
++Object.assign(assembly, createSurvivalEntryFrame(assembly));
++prepareSurvivalEntryData(assembly);
+ const { loadWorldTuning } = entryImports;
+ const [tuning, oreSheet] = await Promise.all([
+-  loadWorldTuning(() => run.clearRaidPaths()),
++  // Activities replace the placeholder after tuning has loaded.
++  loadWorldTuning(() => assembly.clearRaidPaths()),
+   loadQuarryVeins(),
+ ]);
+-run.tuning = tuning;
+-initializeSurvivalEntryState(run);
+-initializeSurvivalEntrySession(run);
+-wireSurvivalEnvironment(run);
+-wireSurvivalWorld(run);
+-wireSurvivalSaveGear(run);
+-wireSurvivalProjects(run);
+-wireSurvivalActivities(run);
+-wireSurvivalCombat(run);
+-wireSurvivalEcology(run, oreSheet);
+-wireSurvivalHud(run);
+-wireSurvivalFarming(run);
++assembly.tuning = tuning;
++const state = Object.assign(assembly, initializeSurvivalEntryState(assembly));
++initializeSurvivalEntrySession(state);
++wireSurvivalEnvironment(state);
++wireSurvivalWorld(state);
++wireSurvivalSaveGear(state);
++wireSurvivalProjects(state);
++wireSurvivalActivities(state);
++wireSurvivalCombat(state);
++wireSurvivalEcology(state, oreSheet);
++wireSurvivalHud(state);
++const run = Object.assign(state, wireSurvivalFarming(state));
+ wireSurvivalRenderer(run);
+ launchSurvivalEntry(run);
+diff --git a/src/frontend/src/survival/survivalEntryLaunch.js b/src/frontend/src/survival/survivalEntryLaunch.js
+index a8070bb..852f1c1 100644
+--- a/src/frontend/src/survival/survivalEntryLaunch.js
++++ b/src/frontend/src/survival/survivalEntryLaunch.js
+@@ -9,7 +9,10 @@ export function launchSurvivalEntry(run) {
+   bindSurvivalInputs({
+     $: run.$,
+     canvas: run.canvas,
+-    getSurvivalCamp: () => run.survivalCamp,
++    campReach: {
++      getSurvivalCamp: () => run.survivalCamp,
++      canReachCell: run.canReachCell,
++    },
+     keys: run.keys,
+     autoAttackKey: run.autoAttackKey,
+     terrainContent: run.terrainContent,
+diff --git a/src/frontend/src/survival/survivalEntryStages.d.ts b/src/frontend/src/survival/survivalEntryStages.d.ts
+new file mode 100644
+index 0000000..3b392fa
+--- /dev/null
++++ b/src/frontend/src/survival/survivalEntryStages.d.ts
+@@ -0,0 +1,15 @@
++import type { CampCell } from "./inputCampPanels.js";
++import type { SurvivalRunContext } from "./survivalRunContext";
++
++export type SurvivalEntrySurface = {
++  canvas: HTMLCanvasElement;
++  survivalCamp: CampCell;
++};
++
++export type SurvivalEntryAssembly = Omit<
++  SurvivalRunContext,
++  keyof SurvivalEntrySurface | "canReachCell"
++>;
++
++export type SurvivalEntryWithSurface = SurvivalEntryAssembly &
++  SurvivalEntrySurface;

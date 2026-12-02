@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "pipeline": "GPT -> Google Antigravity",
+  "summary": {
+    "all_benchmarks": {
+      "count": 5,
+      "raw_gpt": {
+        "sloc": 337,
+        "tokens": 2202,
+        "cyclomatic_complexity": 126,
+        "silent_failure_branches": 41,
+        "runtime_type_guards": 32
+      },
+      "distilled_antigravity": {
+        "sloc": 203,
+        "tokens": 1377,
+        "cyclomatic_complexity": 38,
+        "silent_failure_branches": 2,
+        "runtime_type_guards": 7
+      },
+      "deltas": {
+        "sloc_compression_ratio": 0.6,
+        "token_compression_ratio": 0.63,
+        "cyclomatic_complexity_delta": -88,
+        "silent_failure_delta": -39,
+        "runtime_guard_delta": -25
+      }
+    },
+    "internal_contracts": {
+      "count": 4,
+      "raw_gpt": {
+        "sloc": 267,
+        "tokens": 1736,
+        "cyclomatic_complexity": 96,
+        "silent_failure_branches": 33,
+        "runtime_type_guards": 22
+      },
+      "distilled_antigravity": {
+        "sloc": 145,
+        "tokens": 990,
+        "cyclomatic_complexity": 21,
+        "silent_failure_branches": 0,
+        "runtime_type_guards": 1
+      },
+      "deltas": {
+        "sloc_compression_ratio": 0.54,
+        "token_compression_ratio": 0.57,
+        "cyclomatic_complexity_delta": -75,
+        "silent_failure_delta": -33,
+        "runtime_guard_delta": -21
+      }
+    },
+    "trust_boundary_controls": {
+      "count": 1,
+      "raw_gpt": {
+        "sloc": 70,
+        "tokens": 466,
+        "cyclomatic_complexity": 30,
+        "silent_failure_branches": 8,
+        "runtime_type_guards": 10
+      },
+      "distilled_antigravity": {
+        "sloc": 58,
+        "tokens": 387,
+        "cyclomatic_complexity": 17,
+        "silent_failure_branches": 2,
+        "runtime_type_guards": 6
+      },
+      "deltas": {
+        "sloc_compression_ratio": 0.83,
+        "token_compression_ratio": 0.83,
+        "cyclomatic_complexity_delta": -13,
+        "silent_failure_delta": -6,
+        "runtime_guard_delta": -4
+      }
+    }
+  },
+  "benchmarks": [
+    {
+      "benchmark_id": "combat_cooldown_fsm",
+      "category": "internal_contract",
+      "raw_gpt": {
+        "sloc": 91,
+        "tokens": 630,
+        "cyclomatic_complexity": 30,
+        "silent_failure_branches": 8,
+        "runtime_type_guards": 6
+      },
+      "distilled_antigravity": {
+        "sloc": 51,
+        "tokens": 405,
+        "cyclomatic_complexity": 12,
+        "silent_failure_branches": 0,
+        "runtime_type_guards": 1
+      },
+      "deltas": {
+        "sloc_compression_ratio": 0.56,
+        "token_compression_ratio": 0.64,
+        "cyclomatic_complexity_delta": -18,
+        "silent_failure_delta": -8,
+        "runtime_guard_delta": -5
+      }
+    },
+    {
+      "benchmark_id": "order_total",
+      "category": "internal_contract",
+      "raw_gpt": {
+        "sloc": 25,
+        "tokens": 194,
+        "cyclomatic_complexity": 12,
+        "silent_failure_branches": 4,
+        "runtime_type_guards": 5
+      },
+      "distilled_antigravity": {
+        "sloc": 8,
+        "tokens": 76,
+        "cyclomatic_complexity": 1,
+        "silent_failure_branches": 0,
+        "runtime_type_guards": 0
+      },
+      "deltas": {
+        "sloc_compression_ratio": 0.32,
+        "token_compression_ratio": 0.39,
+        "cyclomatic_complexity_delta": -11,
+        "silent_failure_delta": -4,
+        "runtime_guard_delta": -5
+      }
+    },
+    {
+      "benchmark_id": "pipeline_metrics_rollup",
+      "category": "internal_contract",
+      "raw_gpt": {
+        "sloc": 59,
+        "tokens": 297,
+        "cyclomatic_complexity": 18,
+        "silent_failure_branches": 6,
+        "runtime_type_guards": 4
+      },
+      "distilled_antigravity": {
+        "sloc": 32,
+        "tokens": 189,
+        "cyclomatic_complexity": 5,
+        "silent_failure_branches": 0,
+        "runtime_type_guards": 0
+      },
+      "deltas": {
+        "sloc_compression_ratio": 0.54,
+        "token_compression_ratio": 0.64,
+        "cyclomatic_complexity_delta": -13,
+        "silent_failure_delta": -6,
+        "runtime_guard_delta": -4
+      }
+    },
+    {
+      "benchmark_id": "scene_lifecycle_bundle",
+      "category": "internal_contract",
+      "raw_gpt": {
+        "sloc": 92,
+        "tokens": 615,
+        "cyclomatic_complexity": 36,
+        "silent_failure_branches": 15,
+        "runtime_type_guards": 7
+      },
+      "distilled_antigravity": {
+        "sloc": 54,
+        "tokens": 320,
+        "cyclomatic_complexity": 3,
+        "silent_failure_branches": 0,
+        "runtime_type_guards": 0
+      },
+      "deltas": {
+        "sloc_compression_ratio": 0.59,
+        "token_compression_ratio": 0.52,
+        "cyclomatic_complexity_delta": -33,
+        "silent_failure_delta": -15,
+        "runtime_guard_delta": -7
+      }
+    },
+    {
+      "benchmark_id": "webhook_payload_boundary",
+      "category": "trust_boundary_negative_control",
+      "raw_gpt": {
+        "sloc": 70,
+        "tokens": 466,
+        "cyclomatic_complexity": 30,
+        "silent_failure_branches": 8,
+        "runtime_type_guards": 10
+      },
+      "distilled_antigravity": {
+        "sloc": 58,
+        "tokens": 387,
+        "cyclomatic_complexity": 17,
+        "silent_failure_branches": 2,
+        "runtime_type_guards": 6
+      },
+      "deltas": {
+        "sloc_compression_ratio": 0.83,
+        "token_compression_ratio": 0.83,
+        "cyclomatic_complexity_delta": -13,
+        "silent_failure_delta": -6,
+        "runtime_guard_delta": -4
+      }
+    }
+  ]
+}
